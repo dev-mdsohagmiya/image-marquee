@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<!--
+	NOTES:
+	1. All tokens are represented by '$' sign in the template.
+	2. You can write your code only wherever mentioned.
+	3. All occurrences of existing tokens will be replaced by their appropriate values.
+	4. Blank lines will be removed automatically.
+	5. Remove unnecessary comments before creating your template.
+-->
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="authoring-tool" content="Adobe_Animate_CC">
+<title>Untitled-2</title>
+<!-- write your code here -->
+<style>
+  .card_slot {
+    position: absolute;
+    width: 177px;
+    height: 250px;
+    overflow: hidden;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    pointer-events: none;
+    background: #2a2a2a;
+    transition: left 0.9s ease-out, top 0.9s ease-out, opacity 0.2s ease, transform 0.6s ease-out;
+  }
+  .card_slot .card_img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .card_slot .card_overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 10px 12px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.85));
+    color: #fff;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .card_slot .card_overlay h2 {
+    margin: 0 0 2px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .card_slot .card_overlay p {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.3;
+    opacity: 0.95;
+  }
+</style>
+<script src="https://code.createjs.com/1.0.0/createjs.min.js"></script>
+<script src="Untitled-2.js?1771483401892"></script>
+<script>
+var canvas, stage, exportRoot, anim_container, dom_overlay_container, fnStartAnimation;
+function init() {
+	canvas = document.getElementById("canvas");
+	anim_container = document.getElementById("animation_container");
+	dom_overlay_container = document.getElementById("dom_overlay_container");
+	var comp=AdobeAn.getComposition("851D9C9BB1A55A4B8E09D782E0DA39F1");
+	var lib=comp.getLibrary();
+	var loader = new createjs.LoadQueue(false);
+	loader.addEventListener("fileload", function(evt){handleFileLoad(evt,comp)});
+	loader.addEventListener("complete", function(evt){handleComplete(evt,comp)});
+	var lib=comp.getLibrary();
+	loader.loadManifest(lib.properties.manifest);
+}
+function handleFileLoad(evt, comp) {
+	var images=comp.getImages();	
+	if (evt && (evt.item.type == "image")) { images[evt.item.id] = evt.result; }	
+}
+function handleComplete(evt,comp) {
+	//This function is always called, irrespective of the content. You can use the variable "stage" after it is created in token create_stage.
+	var lib=comp.getLibrary();
+	var ss=comp.getSpriteSheet();
+	var queue = evt.target;
+	var ssMetadata = lib.ssMetadata;
+	for(i=0; i<ssMetadata.length; i++) {
+		ss[ssMetadata[i].name] = new createjs.SpriteSheet( {"images": [queue.getResult(ssMetadata[i].name)], "frames": ssMetadata[i].frames} )
+	}
+	exportRoot = new lib.Untitled2();
+	stage = new lib.Stage(canvas);	
+	//Registers the "tick" event listener.
+	fnStartAnimation = function() {
+		stage.addChild(exportRoot);
+		createjs.Ticker.framerate = lib.properties.fps;
+		createjs.Ticker.addEventListener("tick", stage);
+		
+		// Sequential highlight animation following the requested path
+		if (exportRoot && createjs.Tween) {
+			// Map logical positions to shapes:
+			// Right Edge Bottom → Right Edge Top → Right Inner Top → Right Inner Bottom
+			// → Center 4 → Center 3 → Center 2 → Center 1
+			// → Left Inner Bottom → Left Inner Top → Left Edge Top → Left Edge Bottom
+			var sequence = [
+				exportRoot.shape_12, // Right Edge Bottom
+				exportRoot.shape_11, // Right Edge Top
+				exportRoot.shape_10, // Right Inner Top
+				exportRoot.shape_9,  // Right Inner Bottom
+				exportRoot.shape_8,  // Center 4
+				exportRoot.shape_7,  // Center 3
+				exportRoot.shape_6,  // Center 2
+				exportRoot.shape_5,  // Center 1
+				exportRoot.shape_4,  // Left Inner Bottom
+				exportRoot.shape_3,  // Left Inner Top
+				exportRoot.shape_2,  // Left Edge Top
+				exportRoot.shape_1   // Left Edge Bottom
+			];
+
+			var stepDuration = 1200; // ms per bar (card + timing)
+
+			// Bar highlight loop – background logic only; UI te moving/visible nah
+			for (var i = 0; i < sequence.length; i++) {
+				if (sequence[i]) sequence[i].visible = false;
+			}
+
+			// Photo cards – 12/24 required hole duplicate; kom thakle auto duplicate
+			var cardsRaw = [
+				{ img: "https://picsum.photos/seed/s1/400/520", title: "Australia Visa", body: "Student success story – visa approved." },
+				{ img: "https://picsum.photos/seed/s2/400/520", title: "New Zealand", body: "Study abroad dream achieved." },
+				{ img: "https://picsum.photos/seed/s3/400/520", title: "UK Bound", body: "Excited for the next chapter." },
+				{ img: "https://picsum.photos/seed/s4/400/520", title: "Canada Success", body: "Visa approved, ready to fly." },
+				{ img: "https://picsum.photos/seed/s5/400/520", title: "Dream Destination", body: "International student journey." },
+				{ img: "https://picsum.photos/seed/s6/400/520", title: "Study Abroad", body: "New beginnings ahead." },
+				{ img: "https://picsum.photos/seed/s7/400/520", title: "Visa Success", body: "Another happy student." },
+				{ img: "https://picsum.photos/seed/s8/400/520", title: "Overseas Ready", body: "Passport in hand, world awaits." },
+				{ img: "https://picsum.photos/seed/s9/400/520", title: "Global Education", body: "Success story from our office." },
+				{ img: "https://picsum.photos/seed/s10/400/520", title: "Apply Abroad", body: "Real student experiences." },
+				{ img: "https://picsum.photos/seed/s11/400/520", title: "SES Success", body: "Smile Education Service." },
+				{ img: "https://picsum.photos/seed/s12/400/520", title: "Student Life", body: "Challenges and successes shared." }
+			];
+			var numSlots = 12;
+			var requiredCards = numSlots;
+			var cards = [];
+			for (var d = 0; cards.length < requiredCards; d++) {
+				cards.push(cardsRaw[d % cardsRaw.length]);
+			}
+
+			var cardW = 177, cardH = 250;
+			// Layout positions – slot 0 = right, slot 11 = Left Edge Bottom; shape_1 at (51.4,389.1)
+			var positions = [
+				{ x: 1386.2, y: 389.1 }, { x: 1386.2, y: 125 }, { x: 1198.55, y: 182.2 }, { x: 1197.3, y: 446.75 },
+				{ x: 1005.95, y: 446.75 }, { x: 814.6, y: 389.1 }, { x: 628.2, y: 446.75 }, { x: 440.6, y: 389.1 },
+				{ x: 248, y: 446.75 }, { x: 248, y: 182.2 }, { x: 51.4, y: 125 }, { x: 51.4 + cardW/2 - 10, y: 389.1 }
+			];
+			var cardsContainer = document.getElementById("cards_container");
+			var cardEls = [];
+			for (var c = 0; c < numSlots; c++) {
+				var div = document.createElement("div");
+				div.className = "card_slot";
+				var card = cards[c];
+				div.innerHTML =
+					'<img class="card_img" src="' + card.img + '" alt="">' +
+					'<div class="card_overlay"><h2>' + card.title + '</h2><p>' + card.body + '</p></div>';
+				cardsContainer.appendChild(div);
+				cardEls.push(div);
+			}
+
+			var currentStep = 0;
+
+			var transNormal = "left 0.9s ease-out, top 0.9s ease-out, opacity 0.2s ease, transform 0.6s ease-out";
+			var transWrap = "opacity 0.2s ease, transform 0.6s ease-out";
+			var slideIn = 80;
+			var slideOut = 120;
+
+			function moveCards(skipWrap) {
+				for (var i = 0; i < numSlots; i++) {
+					var slot = (i + currentStep) % numSlots;
+					var prevSlot = (i + currentStep - 1 + numSlots) % numSlots;
+					var pos = positions[slot];
+					var el = cardEls[i];
+					if (!el) continue;
+					var isWrap = !skipWrap && (prevSlot === 11 && slot === 0);
+
+					el.style.left = (pos.x - cardW / 2) + "px";
+					el.style.top = (pos.y - cardH / 2) + "px";
+
+					if (isWrap) {
+						el.style.transition = "none";
+						el.style.opacity = "0";
+						el.style.transform = "translateX(" + slideIn + "px)";
+						el.offsetHeight;
+						el.style.transition = transWrap;
+						setTimeout(function (elem) {
+							elem.style.opacity = "1";
+							elem.offsetHeight;
+							elem.style.transition = transNormal;
+							elem.style.transform = "translateX(0)";
+							setTimeout(function (e) {
+								e.style.transition = transNormal;
+							}, 650, elem);
+						}, 250, el);
+					} else if (slot === 0) {
+						el.style.transition = "none";
+						el.style.transform = "translateX(" + slideIn + "px)";
+						el.offsetHeight;
+						el.style.transition = transNormal;
+						el.style.transform = "translateX(0)";
+					} else if (slot === 11 && !skipWrap) {
+						el.style.transform = "translateY(-80px) translateX(0)";
+						el.offsetHeight;
+						el.style.transform = "translateY(0) translateX(0)";
+						setTimeout(function (elem) {
+							elem.style.transform = "translateY(0) translateX(-" + slideOut + "px)";
+						}, 620, el);
+					} else {
+						el.style.transform = "translateX(0)";
+					}
+				}
+			}
+
+			moveCards(true);
+
+			setInterval(function () {
+				currentStep = (currentStep + 1) % numSlots;
+				moveCards(false);
+			}, stepDuration);
+		}
+	}	    
+	//Code to support hidpi screens and responsive scaling.
+	AdobeAn.makeResponsive(false,'both',false,1,[canvas,anim_container,dom_overlay_container]);	
+	AdobeAn.compositionLoaded(lib.properties.id);
+	fnStartAnimation();
+}
+</script>
+<!-- write your code here -->
+</head>
+<body onload="init();" style="margin:0px;">
+	<div id="animation_container" style="background-color:rgba(255, 255, 255, 1.00); width:1430px; height:573px">
+		<canvas id="canvas" width="1430" height="573" style="position: absolute; display: block; background-color:rgba(255, 255, 255, 1.00);"></canvas>
+		<div id="dom_overlay_container" style="pointer-events:none; overflow:hidden; width:1430px; height:573px; position: absolute; left: 0px; top: 0px; display: block;">
+			<div id="cards_container" style="position:absolute;left:0;top:0;width:100%;height:100%;"></div>
+		</div>
+	</div>
+</body>
+</html>
